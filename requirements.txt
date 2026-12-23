@@ -1,0 +1,9 @@
+joblib==1.5.3
+mediapipe==0.10.35
+nicegui==2.24.2
+numpy==2.5.2
+opencv-contrib-python==5.0.0.93
+opencv-python==5.0.0.93
+pandas==3.0.5
+scikit-learn==1.9.0
+ultralytics==8.4.123

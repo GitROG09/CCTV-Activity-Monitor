@@ -1,0 +1,25 @@
+# Virtual environment
+.venv/
+
+# Python
+__pycache__/
+*.py[cod]
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Data
+data/raw/
+data/processed/
+
+# Model files
+*.pt
+!yolov8s.pt
+*.pth
+*.onnx
+
+# Outputs
+outputs/
+
+# Environment / secrets
+.env
