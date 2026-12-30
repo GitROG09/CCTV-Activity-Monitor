@@ -221,6 +221,67 @@ Uploaded video is copied to a local temporary file. Generated videos are written
 under `outputs/videos/`; remove them when they are no longer needed, especially
 if the source footage is sensitive.
 
+
+## Implementation boundaries and responsible use
+
+### What the activity label means
+
+The model predicts a binary `ACTIVE` or `IDLE` label from a short rolling
+track window. It does not recognize named actions such as theft, fighting,
+falling, loitering, or other intent-based events. A label is a model output,
+not proof of a person's behaviour or intent. Track IDs are temporary
+within-video tracker identifiers; they are not identities and are not linked
+across separate videos.
+
+The live feature row is assembled in the exact feature order stored with the
+model. Movement is smoothed with an exponential moving average and normalized
+by bounding-box height. If pose features are required, MediaPipe estimates
+elbow angles from a person crop. Pose inference is skipped for small boxes;
+unavailable or low-visibility pose values fall back to zero. The current
+`pose_confidence` value is based on left-wrist visibility, so it should not
+be interpreted as a general confidence score for the full pose.
+
+### Radar and proximity interpretation
+
+The radar uses a perspective homography from a generic trapezoid in the camera
+frame to a 400×400 canvas. The projected point is the bottom-centre of each
+person's bounding box. Unless the source points are calibrated for the camera,
+the radar is a visualization of approximate image-plane position, not a
+surveyed floor plan. The `GROUP` marker is drawn when two projected points are
+within 50 radar pixels; it is a proximity heuristic, not evidence of a social
+group, interaction, or real-world distance.
+
+### Data, privacy, and deployment
+
+- The dashboard processes uploaded recorded video locally and writes annotated
+  output files under `outputs/videos/`. The output directory is served by the
+  local NiceGUI app for preview and download; generated videos remain on disk
+  until removed. The app does not provide retention scheduling or automatic
+  cleanup of completed outputs.
+- The application has no user authentication, role-based access, audit trail,
+  encryption-at-rest workflow, or production access controls. Keep it bound to
+  localhost and use only footage you are authorized to process.
+- Person detection and tracking are not identity recognition. Nevertheless,
+  uploaded CCTV footage and generated clips can contain personal information;
+  handle, retain, and share them under the applicable consent, policy, and
+  legal requirements.
+- The model and inference weights are executable/third-party artifacts.
+  Use trusted repository files and review upstream model/library terms before
+  redistributing or deploying them.
+
+### Training caveats
+
+The current multi-dataset trainer uses a stratified random window split.
+Windows from the same video can therefore appear in both train and test sets,
+so its printed report is not a sequence-independent estimate. The separate
+LOSO helper enforces held-out video separation for exactly eight sequences,
+but it is not automatically run by the current dashboard trainer. VIRAT
+training labels are derived from a normalized-distance threshold, while
+CAVIAR labels are mapped from dataset annotations; these label sources are
+not identical and can introduce dataset-specific bias. Do not present the
+random-split score as evidence of generalization to arbitrary CCTV cameras.
+
+
 ## Radar calibration and interpretation
 
 By default, `get_homography_matrix()` in
